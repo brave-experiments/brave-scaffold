@@ -772,7 +772,7 @@ class PackageIdentityTests(AndroidTestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         calls = self.adb_calls()
         self.assertIn(["-s", "emulator-5554", "shell", "am", "force-stop", "com.brave.browser_beta"], calls)
-        self.assertIn(["-s", "emulator-5554", "shell", "monkey", "-p", "com.brave.browser_beta", "1"], calls)
+        self.assertIn(["-s", "emulator-5554", "shell", "monkey", "--pct-syskeys", "0", "-p", "com.brave.browser_beta", "1"], calls)
         self.assertNotIn("com.brave.browser_default", " ".join(" ".join(call) for call in calls))
         self.assertEqual(document["data"]["run"]["package"], "com.brave.browser_beta")
         self.assertTrue(document["artifacts"][0]["package_verified"])

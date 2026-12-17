@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from . import adb
 from ..common import env as env_module
 from ..common.checks import BLOCKER, NOT_CHECKED, WARNING, display_label, readiness_error
 from ..common.redaction import redact_argv
@@ -229,7 +230,7 @@ def stop_package_step(device_id, package):
 def launch_package_step(device_id, package):
     return Step("launch-package", "Launch the package and confirm its process appears.", "planned",
                 writes=["device %s: a new %s process" % (device_id, package)],
-                argv=["adb", "-s", device_id, "shell", "monkey", "-p", package, "1"], needs=["stop-package"],
+                argv=["adb", "-s", device_id, *adb.launch_args(package)], needs=["stop-package"],
                 on_failure="Reported as LAUNCH_FAILED.", cleanup=NO_CLEANUP)
 
 

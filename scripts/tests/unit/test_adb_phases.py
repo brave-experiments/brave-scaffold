@@ -22,6 +22,11 @@ def child(code=0, stdout="", stderr=""):
 
 
 class RestartPhaseTests(unittest.TestCase):
+    def test_launch_args_disable_system_key_events_and_end_with_the_event_count(self):
+        args = adb.launch_args("com.brave.app")
+        self.assertEqual(args[args.index("--pct-syskeys") + 1], "0")
+        self.assertEqual(args[-1], "1")
+
     def test_launch_is_not_completed_without_a_confirmed_pid(self):
         completed = []
         responses = [child(stdout="Success"), child(), child(), child(1)]
