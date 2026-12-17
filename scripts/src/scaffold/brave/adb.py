@@ -157,6 +157,15 @@ def device_capabilities(adb, device, environ, log=None):
     return {**device, "abis": properties["abis"].split(","), "sdk": int(properties["sdk"])}
 
 
+def launch_args(package):
+    """`adb` arguments that start `package`.
+
+    `--pct-syskeys 0` turns off monkey's random hardware key events: on an emulator without hardware keys,
+    monkey otherwise refuses to start (exit 251, "SYS_KEYS has no physical keys").
+    """
+    return ["shell", "monkey", "--pct-syskeys", "0", "-p", package, "1"]
+
+
 def _adb(adb, device, args, environ, log, timeout=120):
     return run_capture([adb, "-s", device, *args], os.getcwd(), environ, log, timeout=timeout)
 
@@ -190,7 +199,7 @@ def restart_package(adb, device, apk, package, environ, log=None, verify_seconds
             child_exit_code=stopped.returncode)
     progress("stop-package", exit=stopped.returncode)
     started("launch-package")
-    launched = _adb(adb, device, ["shell", "monkey", "-p", package, "1"], environ, log)
+    launched = _adb(adb, device, launch_args(package), environ, log)
     if launched.returncode != 0:
         failed("launch-package", exit=launched.returncode)
         raise ScaffoldError("LAUNCH_FAILED", "Launching %s on %s failed." % (package, device),
